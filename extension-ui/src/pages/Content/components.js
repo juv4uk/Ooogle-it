@@ -25,11 +25,15 @@ export const generateResultDiv = (message, elapsedTimeInMillis) => {
             </small>
           </p>
         </h5>
-        <p class="card-text">${message}</p>
+        <p class="card-text" id="RESULT_MESSAGE"></p>
       </div>
     </div>`;
 
   createdDiv.innerHTML = resultDivHTML;
+  // Відповідь моделі — чужий текст, і в ньому може бути розмітка. Кладемо її
+  // текстом, а не через innerHTML: інакше <img onerror=…> із відповіді став би
+  // живою розміткою на сторінці пошуку.
+  createdDiv.querySelector('#RESULT_MESSAGE').textContent = message;
 
   return createdDiv;
 };
