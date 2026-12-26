@@ -1,0 +1,46 @@
+name: Extension build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "extension-ui/**"
+      - "extension-node/**"
+      - ".github/workflows/extension-build.yml"
+  pull_request:
+    paths:
+      - "extension-ui/**"
+      - "extension-node/**"
+      - ".github/workflows/extension-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Chrome extension
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 18.20.8
+          cache: npm
+          cache-dependency-path: extension-ui/package-lock.json
+
+      - name: Install UI dependencies and build production extension
+        working-directory: extension-ui
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          test -s build/manifest.json
+          test -s build/contentScript.bundle.js
+          test -s build/newtab.bundle.js
+
+      - name: Check Node entrypoint syntax
+        run: node --check extension-node/index.js
